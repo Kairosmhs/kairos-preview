@@ -78,7 +78,9 @@ header{position:sticky;top:0;z-index:40;background:rgba(244,236,221,.96);backdro
 .facts b{display:block;font-family:var(--serif);font-size:16px;color:#fff}
 .facts span{font-size:12px;color:#AEB6CB}
 .hero-card{position:relative;border-radius:22px;overflow:hidden;box-shadow:0 30px 60px -25px rgba(0,0,0,.6)}
-.hero-card img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.reel-frame{position:relative;aspect-ratio:4/5}
+.reel-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
+.reel-frame img.on{opacity:1}
 .hero-card .cap{position:absolute;left:16px;right:16px;bottom:16px;background:rgba(20,29,54,.82);backdrop-filter:blur(6px);border-radius:14px;padding:14px 16px}
 .hero-card .cap b{display:block;color:#fff;font-family:var(--serif);font-size:16px}
 .hero-card .cap span{font-size:12.5px;color:#C9CFDF}
@@ -274,7 +276,14 @@ footer a:hover{color:#fff}
       </div>
     </div>
     <div class="hero-card">
-      <img src="hero-room.jpg" alt="A calm, warmly lit room with two armchairs">
+      <div class="reel-frame" id="heroReel">
+        <img class="on" src="hero-room.jpg" alt="A calm, warmly lit room with two armchairs">
+        <img src="hero1.jpg" alt="A warm moment of care at Kairos">
+        <img src="hero2.jpg" alt="A warm moment of care at Kairos">
+        <img src="hero3.jpg" alt="A warm moment of care at Kairos">
+        <img src="hero4.jpg" alt="A warm moment of care at Kairos">
+        <img src="hero5.jpg" alt="A warm moment of care at Kairos">
+      </div>
       <div class="cap"><b>A new season of care</b><span>Grounded, personal, and unhurried</span></div>
     </div>
   </div>
@@ -495,6 +504,7 @@ const sync = () => {
   document.getElementById("pillTxt").textContent = on ? "Now playing" : "Tap to play";
 };
 audio.addEventListener("play", sync); audio.addEventListener("pause", sync); audio.addEventListener("ended", sync);
+(function(){const im=document.querySelectorAll("#heroReel img");let i=0;setInterval(()=>{im[i].classList.remove("on");i=(i+1)%im.length;im[i].classList.add("on");},3600);})();
 document.getElementById("yr").textContent = new Date().getFullYear();
 </script>
 </body>
