@@ -184,6 +184,23 @@ section{padding:92px 0}
 .cta h3{color:#fff;font-size:28px;margin-bottom:10px}
 .cta p{margin-bottom:22px}
 
+/* contact form */
+.cform{margin-top:40px;background:#fff;border:1px solid var(--rule);border-radius:22px;padding:32px}
+.cform h3{font-size:24px;margin-bottom:4px}
+.cform .sub{color:var(--muted);font-size:14px;margin-bottom:20px}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cgrid .full{grid-column:1/-1}
+.cform label{display:block;font-size:13px;font-weight:600;color:var(--navy);margin-bottom:6px}
+.cform input,.cform select,.cform textarea{width:100%;font:15px var(--sans);color:var(--ink);background:var(--cream);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;outline:none;transition:border-color .2s}
+.cform input:focus,.cform select:focus,.cform textarea:focus{border-color:var(--olive)}
+.cform textarea{min-height:120px;resize:vertical}
+.cform .hp{position:absolute;left:-9999px}
+.cform .row-end{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:18px}
+.cform .privacy{font-size:12.5px;color:var(--muted);max-width:520px}
+.cform .status{margin-top:14px;font-size:14px;font-weight:500}
+.cform .status.ok{color:var(--olive)}.cform .status.err{color:#a33}
+@media(max-width:560px){.cgrid{grid-template-columns:1fr}.cform{padding:22px}}
+
 /* footer */
 footer{background:var(--navy-deep);color:#AEB6CB;padding:64px 0 28px;font-size:14px}
 .foot{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px}
@@ -413,6 +430,24 @@ footer a:hover{color:#fff}
         <button class="btn btn-white" data-book>Book a consultation →</button>
       </div>
     </div>
+
+    <form class="cform" id="contactForm" novalidate>
+      <h3>Send us a message</h3>
+      <p class="sub">We'll get back to you within one business day.</p>
+      <div class="cgrid">
+        <div><label for="cf-name">Full name *</label><input id="cf-name" name="name" required autocomplete="name"></div>
+        <div><label for="cf-email">Email *</label><input id="cf-email" name="email" type="email" required autocomplete="email"></div>
+        <div><label for="cf-phone">Phone</label><input id="cf-phone" name="phone" type="tel" autocomplete="tel"></div>
+        <div><label for="cf-state">State</label><select id="cf-state" name="state"><option value="">Select…</option><option>Texas</option><option>Washington</option><option>Other</option></select></div>
+        <div class="full"><label for="cf-msg">How can we help? *</label><textarea id="cf-msg" name="message" required></textarea></div>
+        <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+      </div>
+      <div class="row-end">
+        <p class="privacy">Please don't include detailed medical information here. If this is an emergency, call or text 988 or dial 911.</p>
+        <button class="btn btn-olive" type="submit" id="cf-send">Send message</button>
+      </div>
+      <div class="status" id="cf-status" role="status"></div>
+    </form>
   </div>
 </section>
 </main>
@@ -486,6 +521,27 @@ document.addEventListener("click", e => {
   if (e.target.closest(".menu a")) document.getElementById("menu").classList.remove("open");
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape") document.getElementById("bookModal").classList.remove("open"); });
+
+/* contact form → admin@kairosmentalhealthservices.com (via FormSubmit) */
+document.getElementById("contactForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target, st = document.getElementById("cf-status"), btn = document.getElementById("cf-send");
+  if (!f.checkValidity()) { st.className = "status err"; st.textContent = "Please fill in your name, a valid email and your message."; return; }
+  const d = Object.fromEntries(new FormData(f));
+  if (d._honey) return;
+  btn.disabled = true; btn.textContent = "Sending…"; st.textContent = "";
+  try {
+    const r = await fetch("https://formsubmit.co/ajax/admin@kairosmentalhealthservices.com", {
+      method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({ ...d, _subject: "New website message from " + d.name, _template: "table", _replyto: d.email, _captcha: "false" })
+    });
+    if (!r.ok) throw 0;
+    f.reset(); st.className = "status ok"; st.textContent = "Thank you, your message has been sent. We'll be in touch soon.";
+  } catch (_) {
+    st.className = "status err"; st.textContent = "Sorry, something went wrong. Please call (346) 752-6012 or email admin@kairosmentalhealthservices.com.";
+  }
+  btn.disabled = false; btn.textContent = "Send message";
+});
 
 /* song controls */
 const audio = document.getElementById("song-audio");
