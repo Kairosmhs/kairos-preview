@@ -454,9 +454,9 @@ footer a:hover{color:#fff}
 <script>
 /* ===== EDIT HERE: Stripe Payment Links (create in Stripe: Payment Links > New) ===== */
 const SERVICES = [
-  { name: "Initial Psychiatric Evaluation",     detail: "60–90 min · new patients", price: 200, stripeLink: "" },
-  { name: "Follow‑Up & Medication Management",  detail: "25–30 min visit",          price: 120, stripeLink: "" },
-  { name: "Therapy Session",                    detail: "50 min",                   price: 150, stripeLink: "" }
+  { name: "Initial Psychiatric Evaluation",     detail: "60–90 min · new patients", price: 200, stripeLink: "https://buy.stripe.com/4gMbJ14UK3aH8sk8nO3F600" },
+  { name: "Follow‑Up & Medication Management",  detail: "25–30 min visit",          price: 120, stripeLink: "https://buy.stripe.com/5kQ6oHgDsdPleQIeMc3F601" },
+  { name: "Therapy Session",                    detail: "50 min",                   price: 150, stripeLink: "https://buy.stripe.com/7sYdR90EuaD923WgUk3F602" }
 ];
 /* ================================================================================ */
 
@@ -474,7 +474,7 @@ document.getElementById("stateTrack").innerHTML = double(STATES.map(([n,img,live
   `<div class="tile"><img src="${img}.jpg" alt=""><span class="chip ${live?"live":"soon"}">${live?"TELEHEALTH":"COMING SOON"}</span><div class="txt"><b>${esc(n)}</b><span>${live?"Telehealth available":"Coming soon"}</span></div></div>`).join(""));
 
 document.getElementById("prices").innerHTML = SERVICES.map((s,i) =>
-  `<div class="price"><div><b>${esc(s.name)}</b><small>${esc(s.detail)}</small></div><div class="right"><span class="amt">$${s.price}</span><a class="btn btn-olive" data-pay="${i}" href="${s.stripeLink || "#"}">Pay securely</a></div></div>`).join("");
+  `<div class="price"><div><b>${esc(s.name)}</b><small>${esc(s.detail)}</small></div><div class="right"><span class="amt">$${s.price}</span><a class="btn btn-olive" data-pay="${i}" href="${s.stripeLink || "#"}" target="_blank" rel="noopener">Pay securely</a></div></div>`).join("");
 
 const toast = msg => { const t = document.getElementById("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = "none", 4200); };
 document.addEventListener("click", e => {
