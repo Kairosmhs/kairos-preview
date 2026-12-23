@@ -467,7 +467,6 @@ footer a:hover{color:#fff}
   </div>
 </footer>
 
-<button class="song-pill" id="songPill" type="button"><span class="disc"><svg viewBox="0 0 24 24" id="pillIcon"><path d="M8 5v14l11-7z"/></svg></span><span class="txt">Our song: “Kairos”<small id="pillTxt">Tap to play</small></span></button>
 
 <!-- BOOKING: the Charm Health calendar goes in the #charm-embed box below -->
 <div class="modal" id="bookModal" role="dialog" aria-modal="true" aria-labelledby="bookTitle">
@@ -543,20 +542,27 @@ document.getElementById("contactForm").addEventListener("submit", async e => {
   btn.disabled = false; btn.textContent = "Send message";
 });
 
-/* song controls */
+/* song controls: starts muted on arrival, sound comes on at the visitor's first tap, click or key */
 const audio = document.getElementById("song-audio");
+audio.preload = "auto";
 const PLAY = '<path d="M8 5v14l11-7z"/>', PAUSE = '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>';
-const toggle = () => audio.paused ? audio.play() : audio.pause();
-["soundBtn","discBtn","songPill"].forEach(id => document.getElementById(id).addEventListener("click", toggle));
+let userStopped = false;
+const audible = () => !audio.paused && !audio.muted;
 const sync = () => {
-  const on = !audio.paused;
+  const on = audible();
   document.getElementById("soundBtn").classList.toggle("playing", on);
   document.getElementById("soundTxt").textContent = on ? "Playing our anthem, “Kairos” — tap to pause" : "Turn on sound — tap to play our anthem, “Kairos”";
   document.getElementById("discIcon").innerHTML = on ? PAUSE : PLAY;
-  document.getElementById("pillIcon").innerHTML = on ? PAUSE : PLAY;
-  document.getElementById("pillTxt").textContent = on ? "Now playing" : "Tap to play";
 };
-audio.addEventListener("play", sync); audio.addEventListener("pause", sync); audio.addEventListener("ended", sync);
+const unmutePlay = () => { audio.muted = false; audio.volume = 0.85; const p = audio.play(); if (p && p.then) p.then(sync).catch(() => {}); sync(); };
+const toggle = e => { if (e) e.stopPropagation(); if (audible()) { userStopped = true; audio.pause(); } else { userStopped = false; unmutePlay(); } };
+["soundBtn","discBtn"].forEach(id => document.getElementById(id).addEventListener("click", toggle));
+const GEST = ["pointerdown","touchend","click","keydown"];
+const onGesture = e => { if (e.target.closest && e.target.closest("#soundBtn,#discBtn,#song-audio")) return; if (userStopped) return cleanup(); unmutePlay(); setTimeout(() => { if (audible()) cleanup(); }, 300); };
+const cleanup = () => GEST.forEach(g => window.removeEventListener(g, onGesture, true));
+GEST.forEach(g => window.addEventListener(g, onGesture, true));
+window.addEventListener("load", () => { audio.muted = true; const p = audio.play(); if (p && p.catch) p.catch(() => {}); });
+audio.addEventListener("play", sync); audio.addEventListener("pause", sync); audio.addEventListener("ended", sync); audio.addEventListener("volumechange", sync);
 (function(){const im=document.querySelectorAll("#heroReel img");let i=0;setInterval(()=>{im[i].classList.remove("on");i=(i+1)%im.length;im[i].classList.add("on");},3600);})();
 document.getElementById("yr").textContent = new Date().getFullYear();
 </script>
